@@ -9,8 +9,10 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "Visits Counter",
-  description: "A simple visits counter with a customizable badge",
+  metadataBase: new URL("https://visits.chhatreshkhatri.com"),
+  title: "Visits Counter Badge Generator",
+  description:
+    "Create customizable SVG badges for total, unique, daily, and live visits, then embed them in your README or website.",
   keywords: ["visits counter", "customizable", "SVG", "badge", "Next.js", "MongoDB", "Chhatresh Khatri"],
   authors: [
     {
@@ -20,9 +22,10 @@ export const metadata: Metadata = {
   ],
   creator: "Chhatresh Khatri",
   openGraph: {
-    title: "Visits Counter",
-    description: "A simple visits counter with a customizable badge",
-    url: "https://visits-counter.chhatreshkhatri.com/",
+    title: "Visits Counter Badge Generator",
+    description:
+      "Create customizable SVG badges for total, unique, daily, and live visits, then embed them in your README or website.",
+    url: "https://visits.chhatreshkhatri.com/",
     siteName: "Visits Counter",
     images: [
       {
@@ -35,8 +38,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Visits Counter",
-    description: "A simple visits counter with a customizable badge",
+    title: "Visits Counter Badge Generator",
+    description:
+      "Create customizable SVG badges for total, unique, daily, and live visits, then embed them in your README or website.",
     images: ["https://cdn.chhatreshkhatri.com/icons/visits-counter.png"],
   },
   appleWebApp: {
@@ -51,17 +55,12 @@ export const metadata: Metadata = {
     },
   },
   icons: {
-    icon: "https://cdn.chhatreshkhatri.com/icons/favicon.ico",
+    icon: "/icon.svg",
     apple: "https://cdn.chhatreshkhatri.com/icons/apple-icon.png",
-    other: [
-      {
-        rel: "icon",
-        url: "https://cdn.chhatreshkhatri.com/icons/icon.svg",
-        sizes: "any",
-      },
-    ],
   },
 };
+
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("visits-counter-theme");document.documentElement.classList.toggle("dark",t!=="light");}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -69,7 +68,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className={`${poppins.variable} antialiased`}>{children}</body>
     </html>
   );

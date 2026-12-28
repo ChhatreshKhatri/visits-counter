@@ -5,26 +5,16 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Visits",
     start_url: ".",
     display: "standalone",
-    background_color: "#111111",
-    description: "A simple visits counter with a customizable badge",
-    theme_color: "#111111",
+    background_color: "#18181B",
+    description:
+      "Create customizable SVG badges for total, unique, daily, and live visits, then embed them in your README or website.",
+    theme_color: "#18181B",
     lang: "en-IN",
     icons: [
       {
-        src: "https://cdn.chhatreshkhatri.com/icons/icon.svg",
+        src: "/icon.svg",
         sizes: "any",
         type: "image/svg+xml",
-        purpose: "maskable",
-      },
-      {
-        src: "https://cdn.chhatreshkhatri.com/icons/icon-192x192.png",
-        sizes: "192x192",
-        type: "image/png",
-      },
-      {
-        src: "https://cdn.chhatreshkhatri.com/icons/icon-512x512.png",
-        sizes: "512x512",
-        type: "image/png",
       },
     ],
   };

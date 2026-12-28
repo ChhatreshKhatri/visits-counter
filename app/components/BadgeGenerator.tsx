@@ -192,7 +192,7 @@ export function BadgeGenerator() {
     setStatusError(false);
     setLastCheckedBadgeUrl(badgeUrl);
     const sep = badgeUrl.includes("?") ? "&" : "?";
-    setLivePreviewUrl(`${badgeUrl}${sep}_=${Date.now()}`);
+    setLivePreviewUrl(`${badgeUrl}${sep}heartbeat=1&_=${Date.now()}`);
     setTimeout(() => setCheckingLive(false), 400);
   };
 

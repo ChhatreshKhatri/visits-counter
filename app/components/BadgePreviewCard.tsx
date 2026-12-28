@@ -166,7 +166,7 @@ export function BadgePreviewCard({
           </p>
         )}
         <p className="text-[11px] text-neutral-500">
-          Loading this badge records a request: Total and Today increment, Unique increments once per unique visitor all-time, and Live refreshes.
+          Uses <code>heartbeat=1</code> so checking or refreshing shows real counts and updates Live without inflating Total, Unique, or Today.
         </p>
 
         {livePreviewUrl && (

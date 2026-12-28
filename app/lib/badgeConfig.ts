@@ -57,6 +57,15 @@ export const THEME_PRESETS: ThemePreset[] = [
     shadowCountColor: "#000000",
   },
   {
+    name: "Minimal",
+    labelBGColor: "#F1F5F9",
+    countBGColor: "#CBD5E1",
+    labelTextColor: "#0F172A",
+    countTextColor: "#0F172A",
+    shadowLabelColor: "#FFFFFF",
+    shadowCountColor: "#000000",
+  },
+  {
     name: "Midnight",
     labelBGColor: "#0F172A",
     countBGColor: "#4F46E5",
@@ -136,15 +145,6 @@ export const THEME_PRESETS: ThemePreset[] = [
     countTextColor: "#FFFFFF",
     shadowLabelColor: "#000000",
     shadowCountColor: "#7C2D12",
-  },
-  {
-    name: "Minimal",
-    labelBGColor: "#F1F5F9",
-    countBGColor: "#CBD5E1",
-    labelTextColor: "#0F172A",
-    countTextColor: "#0F172A",
-    shadowLabelColor: "#FFFFFF",
-    shadowCountColor: "#000000",
   },
 ];
 

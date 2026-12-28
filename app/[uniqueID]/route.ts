@@ -66,6 +66,9 @@ function parseMetrics(raw: string | null): BadgeMetric[] {
   return seen.size > 0 ? Array.from(seen) : ["total"];
 }
 
+const isTruthyParam = (value: string | null): boolean =>
+  value === "1" || value?.toLowerCase() === "true";
+
 export async function GET(request: Request) {
   try {
     const url = new URL(request.url);
@@ -101,11 +104,10 @@ export async function GET(request: Request) {
       ? (formatParam as BadgeFormat)
       : "raw";
 
-    const allowBotsParam = url.searchParams.get("bots");
-    const allowBots = allowBotsParam === "1" || allowBotsParam === "true";
-
-    const compactParam = url.searchParams.get("compact");
-    const compact = compactParam === "1" || compactParam === "true";
+    const allowBots = isTruthyParam(url.searchParams.get("bots"));
+    const compact = isTruthyParam(
+      url.searchParams.get("dense") ?? url.searchParams.get("compact")
+    );
 
     const getParam = (primary: string, legacy: string): string | null =>
       url.searchParams.get(primary) ?? url.searchParams.get(legacy);
@@ -123,8 +125,11 @@ export async function GET(request: Request) {
       url.searchParams.get(`label_${primaryMetric}`)?.trim() ||
       url.searchParams.get("label")?.trim() ||
       DEFAULT_LABELS[primaryMetric];
-    const swap = Number(url.searchParams.get("swap")) % 2 || 0;
-    const swapColors = url.searchParams.get("swapColors") === "1";
+    const swapParam = url.searchParams.get("swap");
+    const swap = isTruthyParam(swapParam)
+      ? 1
+      : Math.abs(Math.floor(Number(swapParam))) % 2 || 0;
+    const swapColors = isTruthyParam(url.searchParams.get("swapColors"));
 
     const userAgent = request.headers.get("user-agent") || "";
     const isBot = !allowBots && BOT_UA_PATTERN.test(userAgent);

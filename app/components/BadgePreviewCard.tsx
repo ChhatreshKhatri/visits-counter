@@ -79,21 +79,21 @@ export function BadgePreviewCard({
   return (
     <div className="rounded-xl border border-neutral-200 dark:border-[#3F3F46] bg-white/80 dark:bg-[#27272A] p-5 space-y-4 shadow-sm">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-600 dark:text-neutral-400">
           Live Preview
         </h2>
-        <div className="flex rounded-md border border-neutral-300 dark:border-neutral-700 overflow-hidden text-xs">
+        <div className="flex rounded-md border border-neutral-300 dark:border-[#3F3F46] overflow-hidden text-xs">
           {BACKDROP_MODES.map((mode) => {
             const buttonClass =
               backdrop === null
                 ? mode === "dark"
                   ? "hover:bg-neutral-100 dark:bg-sky-400 dark:text-[#18181B]"
                   : mode === "light"
-                    ? "bg-sky-400 text-[#18181B] dark:bg-transparent dark:text-inherit dark:hover:bg-neutral-800"
-                    : "hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                    ? "bg-sky-400 text-[#18181B] dark:bg-transparent dark:text-inherit dark:hover:bg-[#3F3F46]"
+                    : "hover:bg-neutral-100 dark:hover:bg-[#3F3F46]"
                 : backdrop === mode
                   ? "bg-sky-400 text-[#18181B]"
-                  : "hover:bg-neutral-100 dark:hover:bg-neutral-800";
+                  : "hover:bg-neutral-100 dark:hover:bg-[#3F3F46]";
 
             return (
               <button
@@ -146,7 +146,7 @@ export function BadgePreviewCard({
       </div>
 
       {/* Real badge request */}
-      <div className="pt-3 border-t border-neutral-200 dark:border-neutral-800 space-y-3">
+      <div className="pt-3 border-t border-neutral-200 dark:border-[#3F3F46] space-y-3">
         <div className="flex items-center justify-between">
           <span className="text-xs font-medium text-neutral-500">
             Real Badge (request)

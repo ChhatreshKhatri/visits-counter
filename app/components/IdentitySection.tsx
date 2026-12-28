@@ -14,6 +14,7 @@ interface IdentitySectionProps {
   onLabelChange: (metric: MetricType, value: string) => void;
   metrics: MetricType[];
   onToggleMetric: (metric: MetricType) => void;
+  onReorderMetrics: (nextOrder: MetricType[]) => void;
   layout: BadgeLayout;
   onLayoutChange: (layout: BadgeLayout) => void;
   format: BadgeFormat;
@@ -50,6 +51,7 @@ export function IdentitySection({
   onLabelChange,
   metrics,
   onToggleMetric,
+  onReorderMetrics,
   layout,
   onLayoutChange,
   format,
@@ -62,9 +64,17 @@ export function IdentitySection({
   const isMulti = metrics.length > 1;
   const primaryMetric = metrics[0] ?? "total";
 
+  const moveMetric = (fromIndex: number, toIndex: number) => {
+    if (toIndex < 0 || toIndex >= metrics.length || fromIndex === toIndex) return;
+    const next = [...metrics];
+    const [moved] = next.splice(fromIndex, 1);
+    next.splice(toIndex, 0, moved);
+    onReorderMetrics(next);
+  };
+
   return (
     <section className="rounded-xl border border-neutral-200 dark:border-[#3F3F46] bg-white/60 dark:bg-[#27272A] p-5 space-y-4">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">
+      <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-600 dark:text-neutral-400">
         1. Identity &amp; Metrics
       </h2>
 
@@ -89,7 +99,7 @@ export function IdentitySection({
             onChange={(e) => onUniqueIDChange(e.target.value)}
             placeholder="my-awesome-repo"
             className={`w-full rounded-lg border px-3 py-2 text-sm bg-transparent outline-none focus:ring-2 focus:ring-sky-400 ${
-              !isIdValid ? "border-red-500" : "border-neutral-300 dark:border-neutral-700"
+              !isIdValid ? "border-red-500" : "border-neutral-300 dark:border-[#3F3F46]"
             }`}
           />
           {!isIdValid ? (
@@ -105,7 +115,7 @@ export function IdentitySection({
 
         <div>
           <span className="text-sm font-medium block mb-1.5">Badge Layout</span>
-          <div className="flex rounded-lg border border-neutral-300 dark:border-neutral-700 overflow-hidden max-w-xs">
+          <div className="flex rounded-lg border border-neutral-300 dark:border-[#3F3F46] overflow-hidden max-w-xs">
             {LAYOUT_OPTIONS.map((opt) => (
               <button
                 key={opt.id}
@@ -115,7 +125,7 @@ export function IdentitySection({
                 className={`flex-1 py-1.5 text-xs font-medium transition cursor-pointer ${
                   layout === opt.id
                     ? "bg-sky-400 text-[#18181B]"
-                    : "hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                    : "hover:bg-neutral-100 dark:hover:bg-[#3F3F46]"
                 }`}
               >
                 {opt.label}
@@ -128,42 +138,80 @@ export function IdentitySection({
       <div>
         <div className="flex items-center justify-between mb-2">
           <span className="text-sm font-medium">Metrics (select one or more)</span>
-          <span className="text-xs text-neutral-500">{metrics.length} selected</span>
+          <span className="text-xs text-neutral-600 dark:text-neutral-400">{metrics.length} selected</span>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {(Object.keys(METRIC_META) as MetricType[]).map((key) => {
-            const orderIndex = metrics.indexOf(key);
-            const active = orderIndex !== -1;
+            const active = metrics.includes(key);
             return (
               <button
                 key={key}
                 type="button"
                 aria-pressed={active}
                 onClick={() => onToggleMetric(key)}
-                className={`rounded-lg border px-3 py-2 text-sm font-medium transition cursor-pointer flex items-center justify-center gap-1.5 relative ${
+                className={`rounded-lg border px-3 py-2 text-sm font-medium transition cursor-pointer flex items-center justify-center gap-1.5 ${
                   active
                     ? "border-sky-400 bg-sky-400 text-[#18181B]"
-                    : "border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                    : "border-neutral-300 dark:border-[#3F3F46] hover:bg-neutral-100 dark:hover:bg-[#3F3F46]"
                 }`}
               >
                 {key === "live" && (
-                  <span className="inline-block w-2 h-2 rounded-full bg-green-400" />
+                  <span
+                    className={`inline-block w-2 h-2 rounded-full ${
+                      active ? "bg-emerald-700" : "bg-emerald-500"
+                    }`}
+                  />
                 )}
                 {METRIC_META[key].name}
-                {isMulti && active && (
-                  <span className="ml-0.5 inline-flex items-center justify-center w-4 h-4 rounded-full bg-white/25 text-[10px] font-bold">
-                    {orderIndex + 1}
-                  </span>
-                )}
               </button>
             );
           })}
         </div>
-        <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1.5">
-          {isMulti
-            ? `Showing ${metrics.map((m) => METRIC_META[m].name).join(" + ")} in one badge.`
-            : METRIC_META[primaryMetric].hint}
-        </p>
+
+        {isMulti ? (
+          <div className="mt-3 space-y-1.5">
+            <span className="text-xs font-medium text-neutral-600 dark:text-neutral-400 block">
+              Display order
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {metrics.map((metric, index) => (
+                <div
+                  key={metric}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-neutral-300 dark:border-[#3F3F46] bg-white/70 dark:bg-[#18181B] px-2.5 py-1 text-xs font-medium select-none"
+                >
+                  <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-sky-400/20 text-sky-700 dark:text-sky-300 text-[10px] font-bold">
+                    {index + 1}
+                  </span>
+                  <span>{METRIC_META[metric].name}</span>
+                  <div className="flex items-center gap-0.5 ml-0.5">
+                    <button
+                      type="button"
+                      aria-label={`Move ${METRIC_META[metric].name} left`}
+                      disabled={index === 0}
+                      onClick={() => moveMetric(index, index - 1)}
+                      className="px-1 rounded hover:bg-neutral-200 dark:hover:bg-[#3F3F46] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                    >
+                      ←
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Move ${METRIC_META[metric].name} right`}
+                      disabled={index === metrics.length - 1}
+                      onClick={() => moveMetric(index, index + 1)}
+                      className="px-1 rounded hover:bg-neutral-200 dark:hover:bg-[#3F3F46] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                    >
+                      →
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <p className="text-xs text-neutral-600 dark:text-neutral-400 mt-1.5">
+            {METRIC_META[primaryMetric].hint}
+          </p>
+        )}
       </div>
 
       <div className={isMulti ? "sm:col-span-2" : ""}>
@@ -175,7 +223,7 @@ export function IdentitySection({
                 <div key={metric}>
                   <label
                     htmlFor={`label-${metric}`}
-                    className="text-xs text-neutral-500 block mb-1"
+                    className="text-xs text-neutral-600 dark:text-neutral-400 block mb-1"
                   >
                     {METRIC_META[metric].name}
                   </label>
@@ -185,12 +233,12 @@ export function IdentitySection({
                     value={labels[metric]}
                     onChange={(e) => onLabelChange(metric, e.target.value)}
                     placeholder={METRIC_META[metric].defaultLabel}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-neutral-700 px-3 py-2 text-sm bg-transparent outline-none focus:ring-2 focus:ring-sky-400"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-[#3F3F46] px-3 py-2 text-sm bg-transparent outline-none focus:ring-2 focus:ring-sky-400"
                   />
                 </div>
               ))}
             </div>
-            <p className="text-xs text-neutral-400 mt-1">
+            <p className="text-xs text-neutral-600 dark:text-neutral-400 mt-1">
               Customize the text shown for each selected metric.
             </p>
           </>
@@ -205,7 +253,7 @@ export function IdentitySection({
               value={labels[primaryMetric]}
               onChange={(e) => onLabelChange(primaryMetric, e.target.value)}
               placeholder={METRIC_META[primaryMetric].defaultLabel}
-              className="w-full rounded-lg border border-neutral-300 dark:border-neutral-700 px-3 py-2 text-sm bg-transparent outline-none focus:ring-2 focus:ring-sky-400"
+              className="w-full rounded-lg border border-neutral-300 dark:border-[#3F3F46] px-3 py-2 text-sm bg-transparent outline-none focus:ring-2 focus:ring-sky-400"
             />
           </>
         )}
@@ -214,7 +262,7 @@ export function IdentitySection({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
         <div>
           <span className="text-sm font-medium block mb-1.5">Number Format</span>
-          <div className="flex rounded-lg border border-neutral-300 dark:border-neutral-700 overflow-hidden">
+          <div className="flex rounded-lg border border-neutral-300 dark:border-[#3F3F46] overflow-hidden">
             {FORMAT_OPTIONS.map((opt) => (
               <button
                 key={opt.id}
@@ -223,7 +271,7 @@ export function IdentitySection({
                 className={`flex-1 py-1.5 text-xs font-medium transition cursor-pointer ${
                   format === opt.id
                     ? "bg-sky-400 text-[#18181B]"
-                    : "hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                    : "hover:bg-neutral-100 dark:hover:bg-[#3F3F46]"
                 }`}
               >
                 {opt.label}
@@ -234,7 +282,7 @@ export function IdentitySection({
 
         <div>
           <span className="text-sm font-medium block mb-1.5">Badge Style</span>
-          <div className="flex rounded-lg border border-neutral-300 dark:border-neutral-700 overflow-hidden">
+          <div className="flex rounded-lg border border-neutral-300 dark:border-[#3F3F46] overflow-hidden">
             {STYLE_OPTIONS.map((opt) => (
               <button
                 key={opt.id}
@@ -243,7 +291,7 @@ export function IdentitySection({
                 className={`flex-1 py-1.5 text-xs font-medium transition cursor-pointer ${
                   style === opt.id
                     ? "bg-sky-400 text-[#18181B]"
-                    : "hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                    : "hover:bg-neutral-100 dark:hover:bg-[#3F3F46]"
                 }`}
               >
                 {opt.label}
@@ -262,7 +310,7 @@ export function IdentitySection({
         />
         <span>
           Compact padding{" "}
-          <span className="text-xs text-neutral-500">
+          <span className="text-xs text-neutral-600 dark:text-neutral-400">
             ({layout === "card" ? (isMulti ? "42px" : "38px") : "18px"} tall)
           </span>
         </span>

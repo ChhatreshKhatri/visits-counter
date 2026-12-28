@@ -36,7 +36,7 @@ export function buildBadgeUrl(options: BadgeUrlOptions): string {
     }
   }
   if (format !== "raw") params.set("format", format);
-  if (compact) params.set("compact", "1");
+  if (compact) params.set("dense", "1");
   if (style !== "rounded") params.set("style", style);
   if (swap === 1) params.set("swap", "1");
   if (swapColors) params.set("swapColors", "1");

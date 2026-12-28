@@ -105,9 +105,8 @@ export function createVisitorHash(
 
 const isPassKeyMatch = (stored: string | undefined, provided: string): boolean => {
   if (!stored || !provided) return false;
-  const hashedProvided = hashValue(provided);
-  // Support both hashed keys and legacy plaintext keys
-  return stored === hashedProvided || stored === provided;
+  // Compare plaintext keys directly, while keeping support for any previously hashed keys
+  return stored === provided || stored === hashValue(provided);
 };
 
 export async function getBadgeMetric(params: {
@@ -155,7 +154,6 @@ export async function getBadgeMetric(params: {
     };
   }
 
-  const hashedPassKey = hashValue(passKey);
   let existing = await VisitsBadge.findOne({ uniqueID });
   let isNew = false;
   let updatedCount = false;
@@ -166,7 +164,7 @@ export async function getBadgeMetric(params: {
     try {
       existing = await VisitsBadge.create({
         uniqueID,
-        passKey: hashedPassKey,
+        passKey,
         visitsCount: initialCount,
         uniqueCount: visitorHash ? 1 : 0,
       });
@@ -183,7 +181,7 @@ export async function getBadgeMetric(params: {
   } else if (hasExplicitSetCount && isPassKeyMatch(existing.passKey, passKey)) {
     existing = await VisitsBadge.findOneAndUpdate(
       { uniqueID },
-      { $set: { visitsCount: parsedSetCount, passKey: hashedPassKey } },
+      { $set: { visitsCount: parsedSetCount, passKey } },
       { new: true }
     );
     updatedCount = true;

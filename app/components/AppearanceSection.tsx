@@ -50,14 +50,14 @@ function ColorField({
           type="color"
           value={isHexColor(value) ? value : "#000000"}
           onChange={(e) => onChange(e.target.value)}
-          className="w-8 h-8 rounded border border-neutral-300 dark:border-neutral-700 cursor-pointer bg-transparent"
+          className="w-8 h-8 rounded-md border border-neutral-300 dark:border-[#3F3F46] cursor-pointer bg-transparent overflow-hidden p-0.5"
         />
         <input
           type="text"
           aria-label={`${label} hex`}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="w-24 rounded-md border border-neutral-300 dark:border-neutral-700 px-2 py-1 text-xs font-mono bg-transparent"
+          className="w-24 rounded-md border border-neutral-300 dark:border-[#3F3F46] px-2 py-1 text-xs font-mono bg-transparent outline-none focus:ring-2 focus:ring-sky-400"
         />
       </div>
     </div>
@@ -78,7 +78,7 @@ export function AppearanceSection({
   return (
     <section className="rounded-xl border border-neutral-200 dark:border-[#3F3F46] bg-white/60 dark:bg-[#27272A] p-5 space-y-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-600 dark:text-neutral-400">
           2. Appearance &amp; Theme
         </h2>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -104,7 +104,7 @@ export function AppearanceSection({
       </div>
 
       <div>
-        <span className="text-xs font-medium text-neutral-500 block mb-2">Presets</span>
+        <span className="text-xs font-medium text-neutral-600 dark:text-neutral-400 block mb-2">Presets</span>
         <div className="flex flex-wrap gap-2">
           {THEME_PRESETS.map((preset) => {
             const selected =
@@ -133,7 +133,7 @@ export function AppearanceSection({
                 className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition cursor-pointer ${
                   selected
                     ? "border-sky-400 bg-sky-400/10"
-                    : "border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                    : "border-neutral-300 dark:border-[#3F3F46] hover:bg-neutral-100 dark:hover:bg-[#3F3F46]"
                 }`}
               >
                 <span className="flex overflow-hidden rounded-full w-4 h-4 border border-black/10">
@@ -159,12 +159,12 @@ export function AppearanceSection({
         ))}
       </div>
 
-      <div className="pt-2 border-t border-neutral-200 dark:border-neutral-800 space-y-3">
+      <div className="pt-2 border-t border-neutral-200 dark:border-[#3F3F46] space-y-3">
         <div className="flex items-center justify-between">
           <label htmlFor="opacity" className="text-sm font-medium">
             Text Shadow Opacity
           </label>
-          <span className="text-xs font-mono text-neutral-500">{opacity}%</span>
+          <span className="text-xs font-mono text-neutral-600 dark:text-neutral-400">{opacity}%</span>
         </div>
         <input
           id="opacity"

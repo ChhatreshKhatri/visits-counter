@@ -34,10 +34,10 @@ export function EmbedCodeCard({
   return (
     <div className="rounded-xl border border-neutral-200 dark:border-[#3F3F46] bg-white/80 dark:bg-[#27272A] p-5 space-y-3 shadow-sm">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-600 dark:text-neutral-400">
           Embed Code
         </h2>
-        <div className="flex rounded-md border border-neutral-300 dark:border-neutral-700 overflow-hidden text-xs">
+        <div className="flex rounded-md border border-neutral-300 dark:border-[#3F3F46] overflow-hidden text-xs">
           {TABS.map((tab) => (
             <button
               key={tab.id}
@@ -45,8 +45,8 @@ export function EmbedCodeCard({
               onClick={() => onTabChange(tab.id)}
               className={`px-2.5 py-1 transition cursor-pointer ${
                 snippetTab === tab.id
-                  ? "bg-sky-400 text-[#18181B]"
-                  : "hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                  ? "bg-sky-400 text-[#18181B] font-medium"
+                  : "hover:bg-neutral-100 dark:hover:bg-[#3F3F46]"
               }`}
             >
               {tab.label}
@@ -56,28 +56,29 @@ export function EmbedCodeCard({
       </div>
 
       {isMulti && (
-        <div className="flex rounded-md border border-neutral-300 dark:border-neutral-700 overflow-hidden text-xs">
+        <div className="flex rounded-md border border-neutral-300 dark:border-[#3F3F46] overflow-hidden text-xs">
           <button
             type="button"
             onClick={() => onSeparateModeChange(false)}
             className={`flex-1 py-1.5 font-medium transition cursor-pointer ${
               !separateMode
-                ? "bg-neutral-900 text-white dark:bg-sky-400 dark:text-[#18181B]"
-                : "hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                ? "bg-sky-400 text-[#18181B]"
+                : "hover:bg-neutral-100 dark:hover:bg-[#3F3F46]"
             }`}
           >
             Single SVG
           </button>
           <button
             type="button"
+            title="Outputs one badge per metric so they wrap naturally on mobile"
             onClick={() => onSeparateModeChange(true)}
             className={`flex-1 py-1.5 font-medium transition cursor-pointer ${
               separateMode
-                ? "bg-neutral-900 text-white dark:bg-sky-400 dark:text-[#18181B]"
-                : "hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                ? "bg-sky-400 text-[#18181B]"
+                : "hover:bg-neutral-100 dark:hover:bg-[#3F3F46]"
             }`}
           >
-            Separate Badges (wraps on mobile)
+            Separate
           </button>
         </div>
       )}

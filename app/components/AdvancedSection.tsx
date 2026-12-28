@@ -27,14 +27,14 @@ export function AdvancedSection({
         className="w-full flex items-center justify-between p-5 text-left cursor-pointer hover:bg-neutral-100/50 dark:hover:bg-[#3F3F46] transition"
       >
         <div>
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-600 dark:text-neutral-400">
             3. Advanced: Set Initial Count
           </h2>
-          <p className="text-xs text-neutral-400 mt-0.5">
+          <p className="text-xs text-neutral-600 dark:text-neutral-400 mt-0.5">
             Optional pass-key protected count override. Never included in your embed URL.
           </p>
         </div>
-        <span className="text-xs font-medium text-neutral-500">
+        <span className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
           {expanded ? "Hide" : "Show"}
         </span>
       </button>
@@ -42,7 +42,7 @@ export function AdvancedSection({
       {expanded && (
         <form
           onSubmit={onSubmit}
-          className="px-5 pb-5 space-y-4 border-t border-neutral-200 dark:border-neutral-800 pt-4"
+          className="px-5 pb-5 space-y-4 border-t border-neutral-200 dark:border-[#3F3F46] pt-4"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -55,7 +55,7 @@ export function AdvancedSection({
                 value={passKey}
                 onChange={(e) => onPassKeyChange(e.target.value)}
                 placeholder="Secret pass key"
-                className="w-full rounded-lg border border-neutral-300 dark:border-neutral-700 px-3 py-2 text-sm bg-transparent outline-none focus:ring-2 focus:ring-sky-400"
+                className="w-full rounded-lg border border-neutral-300 dark:border-[#3F3F46] px-3 py-2 text-sm bg-transparent outline-none focus:ring-2 focus:ring-sky-400"
               />
             </div>
             <div>
@@ -69,13 +69,13 @@ export function AdvancedSection({
                 value={setCountValue}
                 onChange={(e) => onSetCountValueChange(e.target.value)}
                 placeholder="e.g. 500"
-                className="w-full rounded-lg border border-neutral-300 dark:border-neutral-700 px-3 py-2 text-sm bg-transparent outline-none focus:ring-2 focus:ring-sky-400"
+                className="w-full rounded-lg border border-neutral-300 dark:border-[#3F3F46] px-3 py-2 text-sm bg-transparent outline-none focus:ring-2 focus:ring-sky-400"
               />
             </div>
           </div>
           <button
             type="submit"
-            className="rounded-lg bg-neutral-900 dark:bg-sky-400 text-white dark:text-[#18181B] px-4 py-2 text-sm font-medium hover:opacity-90 transition cursor-pointer"
+            className="rounded-lg bg-sky-400 hover:bg-sky-300 text-[#18181B] px-4 py-2 text-sm font-semibold transition cursor-pointer"
           >
             Update Count
           </button>

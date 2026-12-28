@@ -214,8 +214,8 @@ export function BadgeGenerator() {
 
     try {
       const params = new URLSearchParams({
-        PK: passKey.trim(),
-        SETC: setCountValue.trim(),
+        passKey: passKey.trim(),
+        setCount: setCountValue.trim(),
       });
       const res = await fetch(
         `${origin}/${encodeURIComponent(uniqueID.trim())}?${params.toString()}`,
@@ -251,6 +251,10 @@ export function BadgeGenerator() {
           onLabelChange={handleLabelChange}
           metrics={metrics}
           onToggleMetric={handleToggleMetric}
+          onReorderMetrics={(nextOrder) => {
+            setMetrics(nextOrder);
+            setLivePreviewUrl(null);
+          }}
           layout={layout}
           onLayoutChange={setLayout}
           format={format}

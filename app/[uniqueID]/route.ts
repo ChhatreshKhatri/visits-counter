@@ -105,6 +105,7 @@ export async function GET(request: Request) {
       : "raw";
 
     const allowBots = isTruthyParam(url.searchParams.get("bots"));
+    const heartbeat = isTruthyParam(url.searchParams.get("heartbeat"));
     const compact = isTruthyParam(
       url.searchParams.get("dense") ?? url.searchParams.get("compact")
     );
@@ -144,6 +145,7 @@ export async function GET(request: Request) {
       metric: primaryMetric,
       visitorHash,
       isBot,
+      heartbeat,
     });
 
     const segments =

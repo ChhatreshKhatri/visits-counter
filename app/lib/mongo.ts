@@ -124,6 +124,7 @@ export async function getBadgeMetric(params: {
   metric?: BadgeMetric;
   visitorHash?: string;
   isBot?: boolean;
+  heartbeat?: boolean;
 }): Promise<BadgeMetricsResult> {
   await connectDB();
 
@@ -134,6 +135,7 @@ export async function getBadgeMetric(params: {
     metric = "total",
     visitorHash,
     isBot = false,
+    heartbeat = false,
   } = params;
 
   const dateKey = getUtcDateKey();
@@ -142,15 +144,26 @@ export async function getBadgeMetric(params: {
   const liveCutoff = new Date(Date.now() - LIVE_WINDOW_MS);
 
   // Filtered bots never alter visit totals or live presence.
-  if (isBot) {
-    const [existing, daily, liveCount] = await Promise.all([
-      VisitsBadge.findOne({ uniqueID }).select({ visitsCount: 1, uniqueCount: 1 }).lean(),
+  if (isBot || heartbeat) {
+    const existing = (await VisitsBadge.findOne({ uniqueID })
+      .select({ visitsCount: 1, uniqueCount: 1 })
+      .lean()) as { visitsCount?: number; uniqueCount?: number } | null;
+
+    if (!isBot && heartbeat && existing && visitorHash) {
+      await VisitLive.updateOne(
+        { uniqueID, visitorHash },
+        { $set: { lastSeen: new Date() } },
+        { upsert: true }
+      ).catch(() => {});
+    }
+
+    const [daily, liveCount] = await Promise.all([
       VisitDaily.findOne({ uniqueID, date: dateKey }).select({ total: 1 }).lean(),
       VisitLive.countDocuments({ uniqueID, lastSeen: { $gte: liveCutoff } }),
     ]);
 
-    const total = (existing as { visitsCount?: number } | null)?.visitsCount ?? 0;
-    const unique = (existing as { uniqueCount?: number } | null)?.uniqueCount ?? 0;
+    const total = existing?.visitsCount ?? 0;
+    const unique = existing?.uniqueCount ?? 0;
     const today = (daily as { total?: number } | null)?.total ?? 0;
 
     const metrics = { total, unique, today, live: liveCount };

@@ -134,7 +134,8 @@ export async function GET(request: Request) {
     const userAgent = request.headers.get("user-agent") || "";
     const isBot = !allowBots && BOT_UA_PATTERN.test(userAgent);
     const ip = getClientIp(request);
-    const visitorHash = createVisitorHash(ip, userAgent, uniqueID);
+    const visitorId = url.searchParams.get("vid");
+    const visitorHash = createVisitorHash(ip, userAgent, uniqueID, visitorId);
 
     const result = await getBadgeMetric({
       uniqueID,

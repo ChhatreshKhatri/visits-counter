@@ -30,7 +30,7 @@ export const METRIC_META: Record<MetricType, MetricMeta> = {
     name: "Unique",
     defaultLabel: "Unique",
     sampleValue: 3420,
-    hint: "Deduplicated daily using anonymous server-side hashes.",
+    hint: "All-time unique visitors using anonymous server-side hashes (optional ?vid= supported).",
   },
   today: {
     name: "Today",

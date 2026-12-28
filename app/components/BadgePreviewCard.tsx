@@ -166,7 +166,7 @@ export function BadgePreviewCard({
           </p>
         )}
         <p className="text-[11px] text-neutral-500">
-          Loading this badge records a request: Total and Today increment, Unique increments once per visitor per UTC day, and Live refreshes.
+          Loading this badge records a request: Total and Today increment, Unique increments once per unique visitor all-time, and Live refreshes.
         </p>
 
         {livePreviewUrl && (

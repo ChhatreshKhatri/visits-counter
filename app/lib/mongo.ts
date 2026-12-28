@@ -63,12 +63,12 @@ const visitDailySchema = new Schema({
 visitDailySchema.index({ uniqueID: 1, date: 1 }, { unique: true });
 
 const visitVisitorSchema = new Schema({
-  uniqueID: { type: String, required: true },
-  date: { type: String, required: true },
+  uniqueID: { type: String, required: true, index: true },
   visitorHash: { type: String, required: true },
-  createdAt: { type: Date, default: Date.now, expires: 60 * 60 * 24 },
+  firstSeen: { type: Date, default: Date.now },
+  lastSeen: { type: Date, default: Date.now },
 });
-visitVisitorSchema.index({ uniqueID: 1, date: 1, visitorHash: 1 }, { unique: true });
+visitVisitorSchema.index({ uniqueID: 1, visitorHash: 1 }, { unique: true });
 
 const visitLiveSchema = new Schema({
   uniqueID: { type: String, required: true, index: true },
@@ -93,14 +93,22 @@ const getUtcDateKey = (): string => new Date().toISOString().slice(0, 10);
 
 const LIVE_WINDOW_MS = 5 * 60 * 1000;
 
+function normalizeVisitorId(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const cleaned = raw.trim();
+  return /^[a-zA-Z0-9_-]{8,128}$/.test(cleaned) ? cleaned : null;
+}
+
 export function createVisitorHash(
   ip: string,
   userAgent: string,
   uniqueID: string,
-  dateKey: string = getUtcDateKey()
+  visitorId?: string | null
 ): string {
   const secret = process.env.VISITOR_HASH_SECRET || process.env.MONGODB_URI || "visits-counter";
-  return hashValue(`${ip}|${userAgent}|${uniqueID}|${dateKey}|${secret}`);
+  const normalizedVid = normalizeVisitorId(visitorId);
+  const identity = normalizedVid ? `vid:${normalizedVid}` : `${ip}|${userAgent}`;
+  return hashValue(`${identity}|${uniqueID}|${secret}`);
 }
 
 const isPassKeyMatch = (stored: string | undefined, provided: string): boolean => {
@@ -193,33 +201,43 @@ export async function getBadgeMetric(params: {
     );
   }
 
-  // Track unique visitor & live heartbeat
-  let isUniqueToday = false;
+  // Track all-time unique visitor & live heartbeat
+  let isNewUnique = false;
   if (visitorHash) {
+    const now = new Date();
     if (isNew) {
-      isUniqueToday = true;
+      isNewUnique = true;
       await VisitVisitor.updateOne(
-        { uniqueID, date: dateKey, visitorHash },
-        { $setOnInsert: { uniqueID, date: dateKey, visitorHash, createdAt: new Date() } },
+        { uniqueID, visitorHash },
+        {
+          $setOnInsert: { uniqueID, visitorHash, firstSeen: now },
+          $set: { lastSeen: now },
+        },
         { upsert: true }
       ).catch(() => {});
     } else {
       try {
         await VisitVisitor.create({
           uniqueID,
-          date: dateKey,
           visitorHash,
-          createdAt: new Date(),
+          firstSeen: now,
+          lastSeen: now,
         });
-        isUniqueToday = true;
+        isNewUnique = true;
       } catch (err: unknown) {
-        if (!(typeof err === "object" && err !== null && "code" in err && (err as { code?: number }).code === 11000)) {
+        if (typeof err === "object" && err !== null && "code" in err && (err as { code?: number }).code === 11000) {
+          // Returning visitor: update lastSeen without incrementing uniqueCount
+          await VisitVisitor.updateOne(
+            { uniqueID, visitorHash },
+            { $set: { lastSeen: now } }
+          ).catch(() => {});
+        } else {
           throw err;
         }
       }
     }
 
-    if (isUniqueToday && !isNew) {
+    if (isNewUnique && !isNew) {
       existing = await VisitsBadge.findOneAndUpdate(
         { uniqueID },
         { $inc: { uniqueCount: 1 } },
@@ -229,7 +247,7 @@ export async function getBadgeMetric(params: {
 
     await VisitLive.updateOne(
       { uniqueID, visitorHash },
-      { $set: { lastSeen: new Date() } },
+      { $set: { lastSeen: now } },
       { upsert: true }
     );
   }
@@ -239,7 +257,7 @@ export async function getBadgeMetric(params: {
     {
       $inc: {
         total: updatedCount ? 0 : 1,
-        unique: isUniqueToday ? 1 : 0,
+        unique: isNewUnique ? 1 : 0,
       },
     },
     { new: true, upsert: true }

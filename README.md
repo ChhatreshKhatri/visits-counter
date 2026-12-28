@@ -42,11 +42,12 @@ https://visits.chhatreshkhatri.com/[your-id]?[parameters]
 | `labelShadow` | `LSHW` | Label shadow hex color | `000000` | `labelShadow=000000` |
 | `countShadow` | `CSHW` | Count shadow hex color | `000000` | `countShadow=000000` |
 | `shadowOpacity` | `SHWO` | Text shadow opacity (`0`–`100`) | `30` | `shadowOpacity=50` |
+| `vid` | — | Optional stable client visitor ID (8–128 chars) for cross-IP unique deduplication | — | `vid=abc12345` |
 | `bots` | — | Allow known crawler user agents to increment counts (`1` or `true`) | `0` | `bots=1` |
 | `passKey` | `PK` | Pass key for setting a custom count | `uniqueID` | `passKey=your-secret` |
 | `setCount` | `SETC` | Set count value (requires matching `passKey`) | `0` | `setCount=1000` |
 
-> Each non-bot badge request increments **Total** and **Today**, increments **Unique** once per anonymous visitor per UTC day, and refreshes **Live** (unique requests in the last 5 minutes).
+> Each non-bot badge request increments **Total** and **Today**, increments **Unique** once per unique visitor all-time (anonymous IP+UA hash, or stable `?vid=<id>` if provided), and refreshes **Live** (unique requests in the last 5 minutes).
 
 ### 2. Embedding in Markdown
 

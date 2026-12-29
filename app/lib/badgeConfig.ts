@@ -6,7 +6,7 @@ export const BADGE_DEFAULTS = {
   layout: "card" as BadgeLayout,
   label: "Total",
   format: "compact" as BadgeFormat,
-  compact: false,
+  compact: true,
   style: "rounded" as BadgeStyle,
   opacity: 30,
   swap: 0,

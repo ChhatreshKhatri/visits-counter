@@ -238,9 +238,9 @@ export function SvgBadge(options: SvgBadgeOptions): string {
   const pillTextY = compact ? 12.6 : 13.8;
   const pillShadowY = compact ? 13.3 : 14.5;
   const pillDotY = compact ? 9 : 10;
-  const pillDotR = compact ? 2.6 : 3;
+  const pillDotR = compact ? 2.2 : 2.8;
   const pillMinW = compact ? 0 : 24;
-  const pillSegPad = compact ? 10 : 12;
+  const pillSegPad = compact ? 8 : 12;
   const pillSinglePad = compact ? 10 : 14;
 
   // Multi-metric segmented layout: [ Label | Val ][ Label | Val ]...
@@ -266,7 +266,7 @@ export function SvgBadge(options: SvgBadgeOptions): string {
       const rightShw = swap === 1 ? shadowLabel : shadowCount;
       const dotOnLeft = segLive && swap === 0;
       const dotOnRight = segLive && swap === 1;
-      const dotPad = segLive ? 9 : 0;
+      const dotPad = segLive ? (compact ? 7 : 9) : 0;
 
       const leftW = Math.max(pillMinW, Math.ceil(pillSegPad + approxWidth(leftRaw) * (compact ? 9 : 10) + (dotOnLeft ? dotPad : 0)));
       const rightW = Math.max(pillMinW, Math.ceil(pillSegPad + approxWidth(rightRaw) * (compact ? 9 : 10) + (dotOnRight ? dotPad : 0)));
@@ -287,7 +287,8 @@ export function SvgBadge(options: SvgBadgeOptions): string {
       if (segLive) {
         const numericVal = Number(seg.value);
         const dotActive = !Number.isFinite(numericVal) || numericVal > 0;
-        const dotX = dotOnLeft ? cursorX + 8 : cursorX + leftW + 8;
+        const dotOffset = compact ? 6.5 : 8;
+        const dotX = dotOnLeft ? cursorX + dotOffset : cursorX + leftW + dotOffset;
         texts.push(renderLiveDot(dotX, pillDotY, pillDotR, dotActive));
       }
 
@@ -320,7 +321,7 @@ export function SvgBadge(options: SvgBadgeOptions): string {
   <g clip-path="url(#${clipId})">
     ${rects.join("\n    ")}
   </g>
-  <g font-family="${FONT_FAMILY}" font-size="${pillFontSize}">
+  <g font-family="${FONT_FAMILY}" font-size="${pillFontSize}" font-weight="600">
     ${texts.join("\n    ")}
   </g>
 </svg>`;
@@ -380,7 +381,7 @@ export function SvgBadge(options: SvgBadgeOptions): string {
     <rect width="${leftWidth}" height="${height}" fill="#${leftBG}"/>
     <rect x="${leftWidth}" width="${rightWidth}" height="${height}" fill="#${rightBG}"/>
   </g>
-  <g font-family="${FONT_FAMILY}" font-size="${pillFontSize}">${liveDotMarkup}${shadowMarkup}
+  <g font-family="${FONT_FAMILY}" font-size="${pillFontSize}" font-weight="600">${liveDotMarkup}${shadowMarkup}
     <text x="${leftTextX.toFixed(1)}" y="${pillTextY}" text-anchor="middle" fill="#${leftTextColor}">${leftText}</text>
     <text x="${rightTextX.toFixed(1)}" y="${pillTextY}" text-anchor="middle" fill="#${rightTextColor}">${rightText}</text>
   </g>

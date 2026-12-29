@@ -301,18 +301,26 @@ export function IdentitySection({
         </div>
       </div>
 
-      <label className="inline-flex items-center gap-2 text-sm cursor-pointer select-none pt-1">
-        <input
-          type="checkbox"
-          checked={compact}
-          onChange={(e) => onCompactChange(e.target.checked)}
-          className="rounded accent-sky-400 w-4 h-4"
-        />
-        <span>
-          Compact padding{" "}
-          <span className="text-xs text-neutral-600 dark:text-neutral-400">
-            ({layout === "card" ? (isMulti ? "42px" : "38px") : "18px"} tall)
+      <label className="flex items-center justify-between gap-3 rounded-lg border border-neutral-300 dark:border-[#3F3F46] px-3.5 py-2.5 cursor-pointer select-none transition hover:bg-neutral-50 dark:hover:bg-[#3F3F46]/40">
+        <div className="flex flex-col">
+          <span className="text-sm font-medium leading-tight">Compact padding</span>
+          <span className="text-xs text-neutral-600 dark:text-neutral-400 mt-0.5">
+            {compact
+              ? `Tighter spacing (${layout === "card" ? (isMulti ? "42px" : "38px") : "18px"} tall)`
+              : `Standard spacing (${layout === "card" ? (isMulti ? "60px" : "48px") : "20px"} tall)`}
           </span>
+        </div>
+        <span className="relative inline-flex shrink-0 items-center">
+          <input
+            type="checkbox"
+            role="switch"
+            aria-checked={compact}
+            checked={compact}
+            onChange={(e) => onCompactChange(e.target.checked)}
+            className="peer sr-only"
+          />
+          <span className="h-5 w-9 rounded-full bg-neutral-300 dark:bg-neutral-600 transition-colors peer-checked:bg-sky-400 peer-focus-visible:ring-2 peer-focus-visible:ring-sky-400 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-white dark:peer-focus-visible:ring-offset-zinc-900" />
+          <span className="pointer-events-none absolute left-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-transform peer-checked:translate-x-4" />
         </span>
       </label>
     </section>

@@ -90,14 +90,15 @@ export const formatBadgeValue = (value: string | number, format: BadgeFormat = "
 };
 
 function renderLiveDot(cx: number, cy: number, r: number, active: boolean): string {
-  const color = active ? "#22c55e" : "#94a3b8";
+  const color = active ? "#10b981" : "#94a3b8";
   if (!active) {
     return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}" />`;
   }
-  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}">
-      <animate attributeName="opacity" values="1;0.35;1" dur="2s" repeatCount="indefinite" />
-    </circle>`;
+  return `<circle class="live-dot" cx="${cx}" cy="${cy}" r="${r}" fill="${color}" />`;
 }
+
+const LIVE_DOT_STYLE = `<style>.live-dot{animation:ck-pulse 2s ease-in-out infinite}@keyframes ck-pulse{0%,100%{opacity:1}50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.live-dot{animation:none;opacity:1}}</style>`;
+const FONT_FAMILY = "system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
 
 // Generate and return the SVG markup for single or multi-metric badges
 export function SvgBadge(options: SvgBadgeOptions): string {
@@ -148,10 +149,10 @@ export function SvgBadge(options: SvgBadgeOptions): string {
     const cardBorder = swapColors ? labelBG : countBG;
     const labelFontSize = compact ? 9 : 9.5;
     const valueFontSize = compact ? 15 : 16;
-    const colPadding = compact ? 16 : 28;
+    const colPadding = compact ? 14 : 28;
     const dividerInset = compact ? 7 : 14;
-    const liveDotRadius = compact ? 2.4 : 2.8;
-    const liveDotGap = compact ? 5 : 8;
+    const liveDotRadius = compact ? 2.2 : 2.8;
+    const liveDotGap = compact ? 3 : 5;
     const liveDotTotalW = liveDotRadius * 2 + liveDotGap;
 
     const colWidths = segments.map((seg) => {
@@ -198,7 +199,7 @@ export function SvgBadge(options: SvgBadgeOptions): string {
 
       if (seg.liveDot) {
         const dotX = labelCenterX - labelWidth / 2 - liveDotGap - liveDotRadius;
-        items.push(renderLiveDot(dotX, labelY - (compact ? 2.5 : 3), liveDotRadius, dotActive));
+        items.push(renderLiveDot(dotX, labelY - (compact ? 3.2 : 3.4), liveDotRadius, dotActive));
       }
 
       items.push(
@@ -222,8 +223,9 @@ export function SvgBadge(options: SvgBadgeOptions): string {
     const aria = escapeXml(ariaParts.join(", "));
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${totalWidth}" height="${cardHeight}" viewBox="0 0 ${totalWidth} ${cardHeight}" role="img" aria-label="${aria}">
   <title>${aria}</title>
+  ${LIVE_DOT_STYLE}
   <rect x="0.5" y="0.5" width="${totalWidth - 1}" height="${cardHeight - 1}" rx="${cardRadius}" fill="#${cardBackground}" stroke="#${cardBorder}" stroke-opacity="0.55" stroke-width="1" />
-  <g font-family="Verdana,Geneva,DejaVu Sans,sans-serif">
+  <g font-family="${FONT_FAMILY}">
     ${dividers.join("\n    ")}
     ${items.join("\n    ")}
   </g>
@@ -311,13 +313,14 @@ export function SvgBadge(options: SvgBadgeOptions): string {
 
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${totalWidth}" height="${height}" viewBox="0 0 ${totalWidth} ${height}" role="img" aria-label="${aria}">
   <title>${aria}</title>
+  ${LIVE_DOT_STYLE}
   <clipPath id="${clipId}">
     <rect width="${totalWidth}" height="${height}" rx="${radius}" fill="#fff"/>
   </clipPath>
   <g clip-path="url(#${clipId})">
     ${rects.join("\n    ")}
   </g>
-  <g font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="${pillFontSize}">
+  <g font-family="${FONT_FAMILY}" font-size="${pillFontSize}">
     ${texts.join("\n    ")}
   </g>
 </svg>`;
@@ -369,6 +372,7 @@ export function SvgBadge(options: SvgBadgeOptions): string {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${totalWidth}" height="${height}" viewBox="0 0 ${totalWidth} ${height}" role="img" aria-label="${leftText}: ${rightText}">
   <title>${leftText}: ${rightText}</title>
+  ${LIVE_DOT_STYLE}
   <clipPath id="${clipId}">
     <rect width="${totalWidth}" height="${height}" rx="${radius}" fill="#fff"/>
   </clipPath>
@@ -376,7 +380,7 @@ export function SvgBadge(options: SvgBadgeOptions): string {
     <rect width="${leftWidth}" height="${height}" fill="#${leftBG}"/>
     <rect x="${leftWidth}" width="${rightWidth}" height="${height}" fill="#${rightBG}"/>
   </g>
-  <g font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="${pillFontSize}">${liveDotMarkup}${shadowMarkup}
+  <g font-family="${FONT_FAMILY}" font-size="${pillFontSize}">${liveDotMarkup}${shadowMarkup}
     <text x="${leftTextX.toFixed(1)}" y="${pillTextY}" text-anchor="middle" fill="#${leftTextColor}">${leftText}</text>
     <text x="${rightTextX.toFixed(1)}" y="${pillTextY}" text-anchor="middle" fill="#${rightTextColor}">${rightText}</text>
   </g>
